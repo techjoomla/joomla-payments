@@ -66,6 +66,18 @@ function processpayment($post,$pg_plugin,$order_id)
 		//get order id
 		if(empty($order_id))
 			$order_id=$data['order_id'];
+
+		// Verify the amount actually paid equals the order amount before completing
+		$orderInfo = $this->getOrderInfo($order_id);
+		if ($data['status']=='C' && $orderInfo && isset($data['total_paid_amt']))
+		{
+			if (((float) $orderInfo->amount - (float) $data['total_paid_amt']) > 0.01)
+			{
+				$data['status'] = 'E';
+				$return_resp['status'] = '0';
+				$return_resp['msg'] = 'Amount mismatch';
+			}
+		}
 		
 		// RIGHT NOW WE R NOT ADDING CODE FOR GUEST USER
 		$guest_email="";
@@ -152,7 +164,7 @@ function processpayment($post,$pg_plugin,$order_id)
 	function getOrderInfo($order_id)
 	{
 		$db = JFactory::getDBO();
-		$query="SELECT * FROM `#__tjcpg_orders` WHERE `id`=".$order_id;
+		$query="SELECT * FROM `#__tjcpg_orders` WHERE `id`=".(int) $order_id;
 		$db->setQuery($query);
 		return $order_result = $db->loadObject();
 	}

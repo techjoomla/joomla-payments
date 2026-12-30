@@ -151,6 +151,26 @@ class PlgPaymentPayu extends CMSPlugin
 	 */
 	public function onTP_Processpayment($data, $vars = array())
 	{
+		// Verify PayU's reverse hash so a forged callback is rejected
+		$salt = $this->params->get('salt');
+		$key  = $this->params->get('key');
+		$recvHash = isset($data['hash']) ? $data['hash'] : '';
+		$g = function($k) use ($data) { return isset($data[$k]) ? $data[$k] : ''; };
+		$hashString = $salt.'|'.$g('status').'||||||'.$g('udf5').'|'.$g('udf4').'|'.$g('udf3').'|'.$g('udf2').'|'.$g('udf1').'|'.$g('email').'|'.$g('firstname').'|'.$g('productinfo').'|'.$g('amount').'|'.$key;
+		$calcHash = strtolower(hash('sha512', $hashString));
+
+		if (empty($recvHash) || !hash_equals($calcHash, (string) $recvHash))
+		{
+			return array(
+				'order_id' => $g('udf1'),
+				'transaction_id' => $g('mihpayid'),
+				'status' => 'E',
+				'total_paid_amt' => $g('amount'),
+				'raw_data' => $data,
+				'error' => array('code' => 'INVALID_HASH', 'desc' => 'Checksum verification failed')
+			);
+		}
+
 		$isValid       = true;
 		$error         = array();
 		$error['code'] = '';

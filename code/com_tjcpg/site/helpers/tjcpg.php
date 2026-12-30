@@ -25,7 +25,7 @@ class tjcpgHelper
 		$mainframe = JFactory::getApplication();
 		if($mainframe->isAdmin()){
 			$db=JFactory::getDBO();
-			$query = "SELECT id FROM #__menu WHERE link LIKE '%".$link."%' AND published = 1 LIMIT 1";
+			$query = "SELECT id FROM #__menu WHERE link LIKE ".$db->quote('%'.$link.'%')." AND published = 1 LIMIT 1";
 			$db->setQuery($query);
 			$itemid = $db->loadResult();
 		}
@@ -41,7 +41,7 @@ class tjcpgHelper
 			if(empty($itemid))
 			{
 				$db=JFactory::getDBO();
-				$query = "SELECT id FROM #__menu WHERE link LIKE '%".$link."%' AND published = 1 LIMIT 1";
+				$query = "SELECT id FROM #__menu WHERE link LIKE ".$db->quote('%'.$link.'%')." AND published = 1 LIMIT 1";
 				$db->setQuery($query);
 				$itemid = $db->loadResult();
 			}
@@ -65,7 +65,7 @@ class tjcpgHelper
 	function appendExtraFieldData($data,$order_id,$curr_exchange_msg=0)
 	{
 		$db = JFactory::getDBO();
-		$q="SELECT  `extra`FROM  `#__kart_orders` WHERE `id` =".$order_id;
+		$q="SELECT  `extra`FROM  `#__kart_orders` WHERE `id` =".(int) $order_id;
 		$db->setQuery($q);
 		$oldres = $db->loadResult();
 		if(empty($oldres))
@@ -285,7 +285,7 @@ class tjcpgHelper
 	function getOrderInfo($order_id)
 	{
 		$db = JFactory::getDBO();
-		$query="SELECT * FROM `#__tjcpg_orders` WHERE `id`=".$order_id;
+		$query="SELECT * FROM `#__tjcpg_orders` WHERE `id`=".(int) $order_id;
 		$db->setQuery($query);
 		return $order_result = $db->loadObject();
 	}
