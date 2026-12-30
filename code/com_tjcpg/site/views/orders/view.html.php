@@ -28,6 +28,17 @@ class TjcpgViewOrders extends JViewLegacy
 				if(!empty($order_id))
 				{
 					$this->orderinfo = $tjcpgHelper->getOrderInfo($order_id);
+
+					// Allow only the owner, or the buyer viewing the order they just transacted in this session
+					$curUser = JFactory::getUser();
+					$sessionOrderId = JFactory::getSession()->get('order_id');
+					$isOwner = (!empty($curUser->id) && !empty($this->orderinfo) && $this->orderinfo->user_info_id == $curUser->id);
+					$isSessionOrder = (!empty($sessionOrderId) && (string) $sessionOrderId === (string) $order_id);
+
+					if (empty($this->orderinfo) || (!$isOwner && !$isSessionOrder))
+					{
+						throw new Exception(JText::_('JERROR_ALERTNOAUTHOR'), 403);
+					}
 					
 					
 				}

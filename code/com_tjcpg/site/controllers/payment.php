@@ -75,6 +75,15 @@ class TjcpgControllerPayment extends TjcpgController
 		$mainframe=JFactory::getApplication();
 		$jinput=JFactory::getApplication()->input;
 
+		// A user-initiated order must carry a valid request token
+		if (!JSession::checkToken())
+		{
+			$mainframe->enqueueMessage(JText::_('JINVALID_TOKEN'), 'error');
+			$mainframe->redirect('index.php');
+
+			return;
+		}
+
 		// GETTING POST DATA
 		$post	= JRequest::get('post');
 		// GET MODEL

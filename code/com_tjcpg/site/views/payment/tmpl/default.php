@@ -90,6 +90,7 @@ function myValidate(f)
       	<input type="hidden" name="option" value="com_tjcpg" />
       	<input type="hidden" name="controller" value="payment" />
 				<input type="hidden" name="task" value="save" />
+				<?php echo JHtml::_('form.token'); ?>
 				<input type="submit" value="<?php echo JText::_('COM_TJCPG_PLACE_ORDER'); ?>" />
 				
 			</div>
